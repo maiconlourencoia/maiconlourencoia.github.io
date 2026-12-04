@@ -1,0 +1,60 @@
+{
+ "_leia": "Episódios do placar do site. Links de cada rede entram depois de postar.",
+ "canal": {
+  "nome": "Maicon Lourenço | IA",
+  "perfil": "@maiconlourencoia",
+  "site": "https://maiconlourencoia.github.io",
+  "perfis": {
+   "instagram": "https://www.instagram.com/jorgelourenco._/",
+   "youtube": "https://www.youtube.com/@maiconlourencoia",
+   "tiktok": ""
+  }
+ },
+ "regras": {
+  "minimo_votos": 10,
+  "janela_horas": 48
+ },
+ "episodios": [
+  {
+   "slug": "elejai-2048-p1",
+   "serie": "ElejAI 2048",
+   "parte": 1,
+   "titulo": "Corpo Emprestado",
+   "pergunta": "Contar ou fugir?",
+   "publicado": "",
+   "opcoes": [
+    {
+     "id": "A",
+     "rotulo": "Contar pro Joás",
+     "cor": "#FF4FA3",
+     "palavras": [
+      "A",
+      "CONTAR",
+      "CONTA",
+      "CONTE"
+     ]
+    },
+    {
+     "id": "B",
+     "rotulo": "Fugir sozinho",
+     "cor": "#3FD0FF",
+     "palavras": [
+      "B",
+      "FUGIR",
+      "FOGE",
+      "FUJA"
+     ]
+    }
+   ],
+   "nega": {
+    "A": "B",
+    "B": "A"
+   },
+   "links": {
+    "instagram": "",
+    "youtube": "",
+    "tiktok": ""
+   }
+  }
+ ]
+}
