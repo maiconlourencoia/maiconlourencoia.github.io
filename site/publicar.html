@@ -432,6 +432,7 @@ $("publicar").onclick = async () => {
       const x = new XMLHttpRequest();
       x.open("PUT", BACK + "/upload?u=" + encodeURIComponent(ini.data.upload_url));
       x.setRequestHeader("Content-Type", f.type || "video/mp4");
+      x.setRequestHeader("Authorization", "Bearer " + token);
       x.upload.onprogress = (e) => { if (e.lengthComputable) $("prog").firstElementChild.style.width = (100 * e.loaded / e.total) + "%"; };
       x.onload = () => (x.status < 300 ? ok() : falha(new Error("upload " + x.status)));
       x.onerror = () => falha(new Error("upload"));
