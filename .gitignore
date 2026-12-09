@@ -4,3 +4,5 @@ __pycache__/
 *segredos*.json
 *.txt
 !site/*.txt
+.wrangler/
+node_modules/

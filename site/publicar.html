@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maicon Lourenço IA · TikTok Publisher</title>
+<meta name="description" content="Free web tool to upload and post your videos to TikTok from the browser, with TikTok's official Content Posting API.">
+<style>
+  :root {
+    --fundo: #0f1424; --cartao: #181e31; --borda: #2a3350; --texto: #eef2fa; --suave: #9aa4ba;
+    --destaque: #4fb3ff; --ok: #4cd38c; --aviso: #ff6b4a; --raio: 18px;
+    --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --fundo: #f4f6fb; --cartao: #ffffff; --borda: #dde3ee; --texto: #141a2b; --suave: #56607a; --destaque: #2963c4; --ok: #1f8a55; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); line-height: 1.5; }
+  a { color: var(--destaque); }
+  .barra-topo { max-width: 860px; margin: 0 auto; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px;
+                align-items: center; justify-content: space-between; }
+  .marca { font-weight: 800; letter-spacing: -0.01em; }
+  nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.95rem; align-items: center; }
+  nav button.lang { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 99px;
+                    padding: 3px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 8px 16px 48px; }
+  h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); letter-spacing: -0.02em; margin: 18px 0 6px; }
+  .sub { color: var(--suave); margin: 0 0 22px; font-size: 1.05rem; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px; margin-bottom: 18px; }
+  .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .passos .cartao { margin: 0; }
+  .passos b { display: block; margin-bottom: 4px; }
+  .passos p, .cartao p { color: var(--suave); margin: 0; }
+  .btn { font: inherit; font-weight: 700; padding: 12px 22px; border-radius: 99px; border: 0; background: var(--destaque);
+         color: #fff; cursor: pointer; }
+  .btn.sec { background: transparent; color: var(--texto); border: 1px solid var(--borda); font-weight: 600; padding: 8px 16px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .criador { display: flex; align-items: center; gap: 12px; }
+  .criador img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--borda); }
+  .criador .nome { font-weight: 800; }
+  .criador .at { color: var(--suave); font-size: 0.92rem; }
+  label.campo { display: block; font-weight: 700; margin: 16px 0 6px; }
+  textarea, select, input[type=file] { width: 100%; font: inherit; color: var(--texto); background: var(--fundo);
+         border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; }
+  textarea { min-height: 90px; resize: vertical; }
+  .linha { display: flex; flex-wrap: wrap; gap: 18px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .check.desligado { opacity: 0.5; }
+  .ajuda { color: var(--suave); font-size: 0.88rem; margin: 6px 0 0; }
+  .alerta { border-left: 4px solid var(--aviso); padding: 10px 14px; background: color-mix(in srgb, var(--aviso) 12%, transparent);
+            border-radius: 10px; margin: 12px 0; }
+  .okmsg { border-left: 4px solid var(--ok); padding: 10px 14px; background: color-mix(in srgb, var(--ok) 12%, transparent);
+           border-radius: 10px; margin: 12px 0; }
+  video { width: 100%; max-height: 420px; border-radius: 14px; background: #000; margin-top: 10px; }
+  .grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 720px) { .grade { grid-template-columns: 1fr; } }
+  .chave { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+  .modo { display: flex; gap: 10px; flex-wrap: wrap; }
+  .modo label { border: 1px solid var(--borda); border-radius: 12px; padding: 10px 14px; cursor: pointer; flex: 1 1 220px; }
+  .modo label small { display: block; color: var(--suave); font-weight: 400; }
+  .consent { color: var(--suave); font-size: 0.92rem; margin: 16px 0 10px; }
+  .barra-prog { height: 10px; border-radius: 99px; background: var(--borda); overflow: hidden; margin-top: 10px; }
+  .barra-prog div { height: 100%; width: 0; background: var(--destaque); transition: width .2s; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+  .videos a { text-decoration: none; color: var(--texto); font-size: 0.85rem; }
+  .videos img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 10px; background: var(--borda); }
+  footer { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; color: var(--suave); font-size: 0.9rem;
+           border-top: 1px solid var(--borda); display: flex; flex-wrap: wrap; gap: 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="barra-topo">
+  <div class="marca">Maicon Lourenço IA · <span data-i="nome_app">TikTok Publisher</span></div>
+  <nav>
+    <a href="/" data-i="nav_placar">Scoreboard</a>
+    <a href="/termos.html" data-i="nav_termos">Terms of Service</a>
+    <a href="/privacidade.html" data-i="nav_priv">Privacy Policy</a>
+    <button class="lang" id="lang" type="button">PT</button>
+  </nav>
+</div>
+
+<main>
+  <!-- Visitante: o que é o app e como funciona -->
+  <section id="fora">
+    <h1 data-i="titulo">Post your videos to TikTok from your browser</h1>
+    <p class="sub" data-i="subtitulo">A free tool for creators: pick a video, write the caption, choose who can see it and post it to your own TikTok account with TikTok's official API. No app to install.</p>
+    <div class="passos">
+      <div class="cartao"><b data-i="p1t">1. Connect TikTok</b><p data-i="p1">Log in with your TikTok account and approve the access. You can disconnect at any time.</p></div>
+      <div class="cartao"><b data-i="p2t">2. Prepare the post</b><p data-i="p2">Choose a video from your device, write the caption and set privacy, comments, Duet and Stitch.</p></div>
+      <div class="cartao"><b data-i="p3t">3. Post or save as draft</b><p data-i="p3">Post directly to your profile, or send it to your TikTok inbox to finish editing in the app.</p></div>
+    </div>
+    <div class="cartao" style="margin-top:18px">
+      <p data-i="dados">We do not store your videos, captions or TikTok access. The video goes from your browser straight to TikTok, and the access ends when you log out or close the tab.</p>
+      <p style="margin-top:14px"><button class="btn" id="entrar" type="button" data-i="entrar">Continue with TikTok</button></p>
+      <p class="ajuda" data-i="ajuda_login">By continuing you agree to our Terms of Service and Privacy Policy.</p>
+    </div>
+    <div id="erro_login" class="alerta" hidden></div>
+  </section>
+
+  <!-- Conectado -->
+  <section id="dentro" hidden>
+    <div class="cartao">
+      <div class="linha" style="align-items:center;justify-content:space-between">
+        <div class="criador">
+          <img id="avatar" alt="">
+          <div><div class="nome" id="apelido"></div><div class="at" id="arroba"></div>
+            <div class="ajuda" data-i="postando_como">You are posting to this TikTok account.</div></div>
+        </div>
+        <button class="btn sec" id="sair" type="button" data-i="sair">Log out</button>
+      </div>
+      <div id="aviso_conta" class="alerta" hidden></div>
+    </div>
+
+    <div class="cartao" id="compor">
+      <div class="grade">
+        <div>
+          <label class="campo" for="arquivo" data-i="video">Video</label>
+          <input type="file" id="arquivo" accept="video/mp4,video/quicktime,video/webm">
+          <p class="ajuda" id="ajuda_video" data-i="ajuda_video">MP4, MOV or WebM, up to 64 MB.</p>
+          <video id="previa" controls playsinline hidden></video>
+          <div id="erro_video" class="alerta" hidden></div>
+        </div>
+        <div>
+          <label class="campo" for="titulo" data-i="legenda">Caption</label>
+          <textarea id="titulo" maxlength="2200" data-ip="legenda_ph" placeholder="Write a caption, #hashtags and @mentions"></textarea>
+          <p class="ajuda"><span id="conta_chars">0</span> / 2200</p>
+
+          <label class="campo" data-i="como">How to send</label>
+          <div class="modo">
+            <label><input type="radio" name="modo" value="direct"> <b data-i="direto">Post now</b>
+              <small data-i="direto_ajuda">Goes to your profile with the settings below.</small></label>
+            <label><input type="radio" name="modo" value="inbox"> <b data-i="rascunho">Send to TikTok drafts</b>
+              <small data-i="rascunho_ajuda">You get a notification in the TikTok app to finish and post.</small></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="opcoes_direto" hidden>
+        <label class="campo" for="privacidade" data-i="quem_ve">Who can view this video</label>
+        <select id="privacidade"></select>
+        <p class="ajuda" id="ajuda_priv" hidden></p>
+
+        <label class="campo" data-i="permitir">Allow users to</label>
+        <div class="linha">
+          <label class="check" id="c_coment"><input type="checkbox" id="comentar"> <span data-i="comentar">Comment</span></label>
+          <label class="check" id="c_dueto"><input type="checkbox" id="dueto"> <span data-i="dueto">Duet</span></label>
+          <label class="check" id="c_stitch"><input type="checkbox" id="stitch"> <span data-i="stitch">Stitch</span></label>
+        </div>
+        <p class="ajuda" id="ajuda_interacao" hidden></p>
+
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="ia"> <span data-i="ia">This video was generated or significantly edited with AI (adds TikTok's "AI-generated" label)</span></label>
+
+        <div class="cartao" style="margin-top:16px;background:transparent">
+          <label class="chave"><input type="checkbox" id="comercial"> <span data-i="divulgar">Disclose video content</span></label>
+          <p class="ajuda" data-i="divulgar_ajuda">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</p>
+          <div id="opcoes_comercial" hidden>
+            <label class="check"><input type="checkbox" id="sua_marca"> <span><b data-i="sua_marca">Your brand</b> · <span data-i="sua_marca_ajuda">You are promoting yourself or your own business.</span></span></label>
+            <label class="check" id="c_patrocinado"><input type="checkbox" id="patrocinado"> <span><b data-i="patrocinado">Branded content</b> · <span data-i="patrocinado_ajuda">You are promoting another brand or a third party.</span></span></label>
+            <p class="ajuda" id="rotulo_comercial"></p>
+            <p class="ajuda" id="ajuda_patrocinado" hidden data-i="patrocinado_privado">Branded content visibility cannot be set to private.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="consent" id="consentimento"></p>
+      <button class="btn" id="publicar" type="button" disabled data-i="enviar">Post</button>
+      <div class="barra-prog" id="prog" hidden><div></div></div>
+      <div id="estado"></div>
+    </div>
+
+    <div class="cartao">
+      <b data-i="recentes">Your recent TikTok videos</b>
+      <div class="videos" id="videos"></div>
+      <p class="ajuda" id="sem_videos" hidden data-i="sem_videos">No public videos to show yet.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Maicon Lourenço IA</span>
+  <a href="/termos.html" data-i="nav_termos">Terms of Service</a>
+  <a href="/privacidade.html" data-i="nav_priv">Privacy Policy</a>
+  <span data-i="contato">Contact: direct message on @maiconlourencoia</span>
+</footer>
+
+<script>
+const BACK = "https://publicador-maiconlourencoia.maiconlourencoia.workers.dev";
+const RETORNO = "https://maiconlourencoia.github.io/publicar.html";
+const ESCOPOS = "user.info.basic,video.list,video.upload,video.publish";
+const MAX_MB = 64;
+
+const T = {
+  en: {
+    musica: 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.',
+    musica_marca: 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a> and <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.',
+    rascunho_consent: 'The video will be sent to your TikTok inbox. You will finish the caption and settings in the TikTok app.',
+    escolha_priv: "Select who can view this video",
+    PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me",
+    rotulo_promo: 'Your video will be labeled as "Promotional content".',
+    rotulo_parceria: 'Your video will be labeled as "Paid partnership".',
+    escolha_comercial: "You need to indicate if your content promotes yourself, a third party, or both.",
+    interacao_off: "Some interactions are turned off in your TikTok privacy settings and cannot be enabled here.",
+    longo: (s) => `This video is longer than the ${s} seconds your account can post.`,
+    grande: `The file is larger than ${MAX_MB} MB.`,
+    enviando: "Uploading your video to TikTok…",
+    processando: "TikTok is processing your video…",
+    publicado: "Done! Your video was posted. It may take a few minutes to appear on your profile.",
+    na_caixa: "Done! Check the notification in your TikTok app to finish and post the video.",
+    falhou: (m) => `TikTok could not post the video: ${m}`,
+    nao_pode: "TikTok is not allowing this account to post right now. Please try again later.",
+    privado_sandbox: "This app is still under review by TikTok. Until it is approved, direct posting only works for private TikTok accounts. You can use \"Send to TikTok drafts\" instead.",
+    sessao: "Your session expired. Please connect TikTok again.",
+    estado_invalido: "The login could not be verified. Please try again.",
+  },
+  pt: {
+    nome_app: "Publicador para TikTok", nav_placar: "Placar", nav_termos: "Termos de uso", nav_priv: "Política de privacidade",
+    titulo: "Publique seus vídeos no TikTok pelo navegador",
+    subtitulo: "Uma ferramenta gratuita para criadores: escolha o vídeo, escreva a legenda, defina quem pode ver e publique na sua própria conta do TikTok pela API oficial do TikTok. Sem instalar nada.",
+    p1t: "1. Conecte o TikTok", p1: "Entre com a sua conta do TikTok e aprove o acesso. Você pode desconectar quando quiser.",
+    p2t: "2. Prepare o post", p2: "Escolha um vídeo do seu aparelho, escreva a legenda e defina privacidade, comentários, Dueto e Costura.",
+    p3t: "3. Publique ou salve como rascunho", p3: "Publique direto no seu perfil, ou mande para a caixa do TikTok e termine a edição no app.",
+    dados: "Não guardamos seus vídeos, legendas nem o acesso ao TikTok. O vídeo vai do seu navegador direto para o TikTok, e o acesso acaba quando você sai ou fecha a aba.",
+    entrar: "Continuar com o TikTok", ajuda_login: "Ao continuar, você concorda com os Termos de uso e a Política de privacidade.",
+    postando_como: "Você está publicando nesta conta do TikTok.", sair: "Sair",
+    video: "Vídeo", ajuda_video: "MP4, MOV ou WebM, até 64 MB.", legenda: "Legenda", legenda_ph: "Escreva a legenda, #hashtags e @menções",
+    como: "Como enviar", direto: "Publicar agora", direto_ajuda: "Vai para o seu perfil com os ajustes abaixo.",
+    rascunho: "Mandar para os rascunhos do TikTok", rascunho_ajuda: "Você recebe um aviso no app do TikTok para terminar e publicar.",
+    quem_ve: "Quem pode ver este vídeo", permitir: "Permitir que as pessoas", comentar: "Comentem", dueto: "Façam Dueto", stitch: "Façam Costura",
+    divulgar: "Divulgar conteúdo comercial",
+    divulgar_ajuda: "Ligue para avisar que o vídeo promove produtos ou serviços em troca de algo de valor. Pode ser a sua marca, a de outra pessoa ou as duas.",
+    sua_marca: "Sua marca", sua_marca_ajuda: "Você está promovendo a si mesmo ou o seu negócio.",
+    patrocinado: "Conteúdo de marca", patrocinado_ajuda: "Você está promovendo outra marca ou um terceiro.",
+    patrocinado_privado: "Conteúdo de marca não pode ficar como privado.",
+    enviar: "Publicar", recentes: "Seus vídeos recentes no TikTok", sem_videos: "Ainda não há vídeos públicos para mostrar.",
+    contato: "Contato: direct do @maiconlourencoia",
+    musica: 'Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/pt-BR" target="_blank" rel="noopener">Confirmação de uso de música</a> do TikTok.',
+    musica_marca: 'Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/bc-policy/pt-BR" target="_blank" rel="noopener">Política de conteúdo de marca</a> e a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/pt-BR" target="_blank" rel="noopener">Confirmação de uso de música</a> do TikTok.',
+    rascunho_consent: "O vídeo vai para a caixa do TikTok. A legenda e os ajustes você termina no app do TikTok.",
+    escolha_priv: "Escolha quem pode ver este vídeo",
+    PUBLIC_TO_EVERYONE: "Todos", MUTUAL_FOLLOW_FRIENDS: "Amigos", FOLLOWER_OF_CREATOR: "Seguidores", SELF_ONLY: "Só eu",
+    rotulo_promo: 'Seu vídeo vai receber o rótulo "Conteúdo promocional".',
+    rotulo_parceria: 'Seu vídeo vai receber o rótulo "Parceria paga".',
+    escolha_comercial: "Indique se o conteúdo promove você, um terceiro ou os dois.",
+    interacao_off: "Algumas interações estão desligadas nas suas configurações de privacidade do TikTok e não podem ser ligadas aqui.",
+    longo: (s) => `Este vídeo passa dos ${s} segundos que a sua conta pode publicar.`,
+    grande: `O arquivo passa de ${MAX_MB} MB.`,
+    enviando: "Enviando o vídeo para o TikTok…", processando: "O TikTok está processando o vídeo…",
+    publicado: "Pronto! O vídeo foi publicado. Pode levar alguns minutos para aparecer no seu perfil.",
+    na_caixa: "Pronto! Veja o aviso no app do TikTok para terminar e publicar o vídeo.",
+    falhou: (m) => `O TikTok não publicou o vídeo: ${m}`,
+    nao_pode: "O TikTok não está deixando esta conta publicar agora. Tente de novo mais tarde.",
+    privado_sandbox: "Este app ainda está em análise pelo TikTok. Até a aprovação, a publicação direta só funciona em contas privadas do TikTok. Use \"Mandar para os rascunhos do TikTok\".",
+    ia: 'Este vídeo foi gerado ou bastante editado com IA (coloca o rótulo "Gerado por IA" do TikTok)',
+    sessao: "A sessão expirou. Conecte o TikTok de novo.",
+    estado_invalido: "Não deu para confirmar o login. Tente de novo.",
+  },
+};
+let lingua = localStorage.getItem("lingua") || ((navigator.language || "").startsWith("pt") ? "pt" : "en");
+const ORIGINAL = {};
+document.querySelectorAll("[data-i]").forEach((e) => (ORIGINAL[e.dataset.i] = e.innerHTML));
+const tx = (k) => (T[lingua][k] !== undefined ? T[lingua][k] : T.en[k] !== undefined ? T.en[k] : ORIGINAL[k]);
+
+function aplicarLingua() {
+  document.documentElement.lang = lingua === "pt" ? "pt-BR" : "en";
+  document.querySelectorAll("[data-i]").forEach((e) => {
+    const v = lingua === "pt" ? T.pt[e.dataset.i] : ORIGINAL[e.dataset.i];
+    if (v !== undefined) e.innerHTML = v;
+  });
+  document.querySelectorAll("[data-ip]").forEach((e) => {
+    if (lingua === "pt" && T.pt[e.dataset.ip]) e.placeholder = T.pt[e.dataset.ip];
+    else if (!e.dataset.ph0) e.dataset.ph0 = e.placeholder; else e.placeholder = e.dataset.ph0;
+  });
+  document.getElementById("lang").textContent = lingua === "pt" ? "EN" : "PT";
+  if (criador) montarPrivacidade(document.getElementById("privacidade").value);
+  atualizar();
+}
+document.getElementById("lang").onclick = () => { lingua = lingua === "pt" ? "en" : "pt"; localStorage.setItem("lingua", lingua); aplicarLingua(); };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let token = sessionStorage.getItem("tt_token") || "";
+let criador = null, duracao = 0;
+
+async function back(caminho, corpo, metodo = "POST") {
+  const r = await fetch(BACK + caminho, {
+    method: metodo, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (d.error && d.error.code === "access_token_invalid") { sair(tx("sessao")); throw new Error("sessão"); }
+  return d;
+}
+
+// ---------- login ----------
+$("entrar").onclick = async () => {
+  const { client_key } = await fetch(BACK + "/config").then((r) => r.json());
+  const estado = crypto.getRandomValues(new Uint32Array(4)).join("-");
+  sessionStorage.setItem("tt_estado", estado);
+  const q = new URLSearchParams({ client_key, scope: ESCOPOS, response_type: "code", redirect_uri: RETORNO, state: estado });
+  location.href = "https://www.tiktok.com/v2/auth/authorize/?" + q;
+};
+
+async function voltaDoLogin() {
+  const q = new URLSearchParams(location.search);
+  if (!q.get("code") && !q.get("error")) return;
+  history.replaceState(null, "", location.pathname);
+  if (q.get("error")) { mostrarErroLogin(q.get("error_description") || q.get("error")); return; }
+  if (q.get("state") !== sessionStorage.getItem("tt_estado")) { mostrarErroLogin(tx("estado_invalido")); return; }
+  sessionStorage.removeItem("tt_estado");
+  const r = await fetch(BACK + "/token", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: q.get("code"), redirect_uri: RETORNO }) }).then((x) => x.json());
+  if (!r.access_token) { mostrarErroLogin(r.error || "login"); return; }
+  token = r.access_token;
+  sessionStorage.setItem("tt_token", token);
+}
+function mostrarErroLogin(m) { $("erro_login").textContent = m; $("erro_login").hidden = false; }
+
+async function sair(motivo) {
+  if (token) fetch(BACK + "/revoke", { method: "POST", headers: { Authorization: "Bearer " + token } }).catch(() => {});
+  token = ""; sessionStorage.removeItem("tt_token");
+  $("dentro").hidden = true; $("fora").hidden = false;
+  if (typeof motivo === "string") mostrarErroLogin(motivo);
+}
+$("sair").onclick = () => sair();
+
+// ---------- conectado ----------
+async function carregarConta() {
+  $("fora").hidden = true; $("dentro").hidden = false;
+  const u = await back("/user");
+  const user = (u.data || {}).user || {};
+  const c = await back("/creator");
+  if (c.error && c.error.code !== "ok") {
+    $("aviso_conta").textContent = c.error.code === "spam_risk_too_many_posts" || c.error.code === "spam_risk_user_banned_from_posting"
+      ? tx("nao_pode") : c.error.message || c.error.code;
+    $("aviso_conta").hidden = false; $("publicar").disabled = true; criador = null; return;
+  }
+  criador = c.data;
+  $("avatar").src = criador.creator_avatar_url || user.avatar_url || "";
+  $("apelido").textContent = criador.creator_nickname || user.display_name || "";
+  $("arroba").textContent = criador.creator_username ? "@" + criador.creator_username : "";
+  montarPrivacidade("");
+  for (const [k, id, cx] of [["comment_disabled", "comentar", "c_coment"], ["duet_disabled", "dueto", "c_dueto"], ["stitch_disabled", "stitch", "c_stitch"]]) {
+    $(id).checked = false; $(id).disabled = !!criador[k]; $(cx).classList.toggle("desligado", !!criador[k]);
+  }
+  $("ajuda_interacao").textContent = tx("interacao_off");
+  $("ajuda_interacao").hidden = !(criador.comment_disabled || criador.duet_disabled || criador.stitch_disabled);
+  atualizar();
+  carregarVideos();
+}
+
+function montarPrivacidade(atual) {
+  const s = $("privacidade");
+  s.innerHTML = `<option value="" disabled ${atual ? "" : "selected"}>${esc(tx("escolha_priv"))}</option>` +
+    (criador.privacy_level_options || []).map((o) => `<option value="${o}" ${o === atual ? "selected" : ""}>${esc(tx(o) || o)}</option>`).join("");
+}
+
+async function carregarVideos() {
+  const v = await back("/videos").catch(() => ({}));
+  const lista = (v.data || {}).videos || [];
+  $("videos").innerHTML = lista.map((x) => `<a href="${esc(x.share_url)}" target="_blank" rel="noopener">
+    <img src="${esc(x.cover_image_url)}" alt="" loading="lazy"><div>${esc((x.title || "").slice(0, 60))}</div>
+    <div class="ajuda">▶ ${Number(x.view_count || 0).toLocaleString()} · ♥ ${Number(x.like_count || 0).toLocaleString()}</div></a>`).join("");
+  $("sem_videos").hidden = lista.length > 0;
+}
+
+// ---------- composição ----------
+$("arquivo").onchange = () => {
+  const f = $("arquivo").files[0];
+  $("erro_video").hidden = true; duracao = 0;
+  if (!f) { $("previa").hidden = true; return atualizar(); }
+  if (f.size > MAX_MB * 1024 * 1024) { $("erro_video").textContent = tx("grande"); $("erro_video").hidden = false; }
+  const v = $("previa"); v.src = URL.createObjectURL(f); v.hidden = false;
+  v.onloadedmetadata = () => {
+    duracao = v.duration;
+    if (criador && duracao > criador.max_video_post_duration_sec) {
+      $("erro_video").textContent = tx("longo")(criador.max_video_post_duration_sec); $("erro_video").hidden = false;
+    }
+    atualizar();
+  };
+  atualizar();
+};
+$("titulo").oninput = () => { $("conta_chars").textContent = $("titulo").value.length; };
+document.querySelectorAll("input[name=modo]").forEach((r) => (r.onchange = atualizar));
+for (const id of ["privacidade", "comercial", "sua_marca", "patrocinado"]) $(id).onchange = atualizar;
+
+function modo() { const m = document.querySelector("input[name=modo]:checked"); return m ? m.value : ""; }
+
+function atualizar() {
+  const m = modo(), direto = m === "direct";
+  $("opcoes_direto").hidden = !direto;
+  const comercial = $("comercial").checked, marca = $("sua_marca").checked, patro = $("patrocinado").checked;
+  $("opcoes_comercial").hidden = !comercial;
+  if (!comercial) { $("sua_marca").checked = false; $("patrocinado").checked = false; }
+  // Conteúdo de marca não pode ser "Só eu": a opção fica bloqueada (e vice-versa).
+  const priv = $("privacidade").value;
+  const opSelf = [...$("privacidade").options].find((o) => o.value === "SELF_ONLY");
+  if (opSelf) opSelf.disabled = comercial && patro;
+  $("patrocinado").disabled = priv === "SELF_ONLY";
+  $("c_patrocinado").classList.toggle("desligado", priv === "SELF_ONLY");
+  $("ajuda_patrocinado").hidden = !(comercial && (patro || priv === "SELF_ONLY"));
+  $("rotulo_comercial").textContent = !comercial ? "" : patro ? tx("rotulo_parceria") : marca ? tx("rotulo_promo") : tx("escolha_comercial");
+  $("consentimento").innerHTML = !m ? "" : m === "inbox" ? tx("rascunho_consent") : (comercial && patro ? tx("musica_marca") : tx("musica"));
+  const f = $("arquivo").files[0];
+  const videoOk = f && f.size <= MAX_MB * 1024 * 1024 && duracao > 0 && (!criador || duracao <= criador.max_video_post_duration_sec);
+  const comercialOk = !comercial || marca || patro;
+  $("publicar").disabled = !criador || !videoOk || !m || (direto && (!priv || !comercialOk));
+  $("publicar").textContent = m === "inbox" ? (lingua === "pt" ? "Mandar para o TikTok" : "Send to TikTok") : tx("enviar");
+}
+
+$("publicar").onclick = async () => {
+  const f = $("arquivo").files[0], m = modo();
+  $("publicar").disabled = true; $("estado").innerHTML = ""; $("prog").hidden = false; $("prog").firstElementChild.style.width = "0";
+  try {
+    const corpo = { mode: m, video_size: f.size };
+    if (m === "direct") {
+      corpo.post_info = {
+        title: $("titulo").value, privacy_level: $("privacidade").value,
+        disable_comment: !$("comentar").checked, disable_duet: !$("dueto").checked, disable_stitch: !$("stitch").checked,
+        brand_content_toggle: $("comercial").checked && $("patrocinado").checked,
+        brand_organic_toggle: $("comercial").checked && $("sua_marca").checked,
+        is_aigc: $("ia").checked,
+      };
+    }
+    const ini = await back("/init", corpo);
+    if (!ini.data || !ini.data.upload_url) {
+      const cod = (ini.error || {}).code;
+      throw new Error(cod === "unaudited_client_can_only_post_to_private_accounts" ? tx("privado_sandbox") : ((ini.error || {}).message || cod || "init"));
+    }
+    $("estado").innerHTML = `<p class="ajuda">${esc(tx("enviando"))}</p>`;
+    await new Promise((ok, falha) => {
+      const x = new XMLHttpRequest();
+      x.open("PUT", BACK + "/upload?u=" + encodeURIComponent(ini.data.upload_url));
+      x.setRequestHeader("Content-Type", f.type || "video/mp4");
+      x.upload.onprogress = (e) => { if (e.lengthComputable) $("prog").firstElementChild.style.width = (100 * e.loaded / e.total) + "%"; };
+      x.onload = () => (x.status < 300 ? ok() : falha(new Error("upload " + x.status)));
+      x.onerror = () => falha(new Error("upload"));
+      x.send(f);
+    });
+    $("estado").innerHTML = `<p class="ajuda">${esc(tx("processando"))}</p>`;
+    for (let i = 0; i < 100; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const s = await back("/status", { publish_id: ini.data.publish_id });
+      const st = (s.data || {}).status;
+      if (st === "PUBLISH_COMPLETE") { $("estado").innerHTML = `<div class="okmsg">${esc(tx("publicado"))}</div>`; carregarVideos(); break; }
+      if (st === "SEND_TO_USER_INBOX") { $("estado").innerHTML = `<div class="okmsg">${esc(tx("na_caixa"))}</div>`; break; }
+      if (st === "FAILED") throw new Error((s.data || {}).fail_reason || "FAILED");
+    }
+    $("arquivo").value = ""; $("previa").hidden = true; $("titulo").value = ""; $("ia").checked = false; $("conta_chars").textContent = "0"; duracao = 0;
+  } catch (e) {
+    if (e.message !== "sessão") $("estado").innerHTML = `<div class="alerta">${esc(tx("falhou")(e.message))}</div>`;
+  } finally {
+    $("prog").hidden = true; atualizar();
+  }
+};
+
+(async () => {
+  aplicarLingua();
+  await voltaDoLogin();
+  if (token) carregarConta().catch(() => {});
+})();
+</script>
+</body>
+</html>

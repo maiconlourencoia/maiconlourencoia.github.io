@@ -3,32 +3,57 @@
 <title>Privacidade · Maicon Lourenço | IA</title><style>
   :root { --fundo:#0d1117; --texto:#e6edf3; --suave:#9aa4b2; --destaque:#FF4FA3; }
   body { margin:0; background:var(--fundo); color:var(--texto); font-family:system-ui,sans-serif; line-height:1.6; }
-  main { max-width:720px; margin:0 auto; padding:40px 20px 60px; }
+  main { max-width:720px; margin:0 auto; padding:24px 20px 60px; }
+  nav { display:flex; flex-wrap:wrap; gap:16px; padding:6px 0 18px; }
   h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 6px; }
   p, li { color:var(--texto); } small, .data { color:var(--suave); }
   a { color:var(--destaque); } hr { border:0; border-top:1px solid #30363d; margin:36px 0; }
 </style></head>
 <body><main>
-<h1>Política de privacidade</h1><p class="data">Atualizado em 04/12/2026</p>
-<p>Este site não coleta dados pessoais de visitantes: não usa cookies, formulários, análise de tráfego nem anúncios.</p>
-<h2>Dados das redes</h2>
-<p>O site lê, pelas APIs oficiais, apenas dados dos vídeos do próprio criador: visualizações, curtidas e a contagem de
-votos. Só os totais aparecem no site. Nomes e @ de quem comentou não são publicados nem guardados no site.</p>
-<h2>TikTok</h2>
-<p>O app do TikTok usa os escopos <code>user.info.basic</code>, <code>video.list</code>, <code>video.upload</code> e
-<code>video.publish</code> só na conta do próprio criador, para publicar os vídeos dele e ler os números.
-O código de autorização aparece na página de retorno apenas para o dono copiar; ela não envia nada a nenhum servidor.
-As chaves ficam guardadas no computador do criador e não ficam neste site.</p>
-<h2>Exclusão</h2>
-<p>O criador pode revogar o acesso a qualquer momento nas configurações do TikTok. Dúvidas: direct dos perfis do criador.</p>
+<nav><a href="/">Placar / Scoreboard</a><a href="/publicar.html">Publicador para TikTok / TikTok Publisher</a><a href="/termos.html">Termos / Terms</a><a href="/privacidade.html">Privacidade / Privacy</a></nav>
+<h1>Política de privacidade</h1><p class="data">Atualizada em 08/12/2026</p>
+<p>Este site não usa cookies de rastreamento, análise de tráfego nem anúncios.</p>
+<h2>Publicador para TikTok: o que acessamos</h2>
+<p>Quando você entra com o TikTok, você autoriza estes acessos, e só eles:</p>
+<ul>
+<li><strong>user.info.basic</strong>: seu nome de exibição e sua foto, para mostrar em qual conta o vídeo vai ser publicado.</li>
+<li><strong>video.publish</strong>: publicar no seu perfil o vídeo que você escolheu, com a legenda e os ajustes que você definiu.</li>
+<li><strong>video.upload</strong>: mandar o vídeo para a sua caixa de rascunhos do TikTok, quando você escolhe essa opção.</li>
+<li><strong>video.list</strong>: mostrar os seus vídeos recentes, com visualizações e curtidas, na página do publicador.</li>
+</ul>
+<h2>O que guardamos</h2>
+<p><strong>Nada.</strong> O vídeo passa do seu navegador para o TikTok sem ficar salvo em nenhum servidor nosso. O acesso do
+TikTok fica só na aba do seu navegador (sessionStorage) e some quando você sai ou fecha a aba. Ao clicar em Sair,
+o acesso é revogado no TikTok. Não vendemos nem compartilhamos dados com ninguém.</p>
+<p>Um pequeno servidor de passagem (Cloudflare Workers) troca o código do login pelo acesso e repassa os pedidos para a
+API do TikTok, porque a chave secreta do app não pode ficar no site. Ele não grava nada.</p>
+<h2>Placar</h2>
+<p>O placar lê, pelas APIs oficiais, só números dos vídeos do próprio criador (visualizações, curtidas e total de votos).
+Nomes e @ de quem comentou não são publicados.</p>
+<h2>Seus direitos e exclusão</h2>
+<p>Você pode revogar o acesso a qualquer momento pelo botão Sair ou em Configurações do TikTok, em Segurança e Apps e serviços.
+Como não guardamos dados, não há nada a excluir do nosso lado. Dúvidas: direct do @maiconlourencoia.</p>
 <hr>
-<h1>Privacy Policy</h1>
-<p>This website collects no personal data from visitors (no cookies, forms, analytics or ads). Through the official
-APIs it reads only the creator's own video statistics (views, likes and vote totals); only totals are shown. The TikTok
-app uses the scopes user.info.basic, video.list, video.upload and video.publish on the creator's own account only, to
-publish the creator's videos and read their statistics. The authorization code page
-sends nothing to any server. Keys are stored on the creator's computer, never on this site. Access can be revoked at any
-time in TikTok settings.</p>
-
-<hr><p><small><a href="/">Placar</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></small></p>
+<h1>Privacy Policy</h1><p class="data">Updated on December 8, 2026</p>
+<p>This website uses no tracking cookies, analytics or ads.</p>
+<h2>TikTok Publisher: what we access</h2>
+<p>When you log in with TikTok you authorize these permissions, and only these:</p>
+<ul>
+<li><strong>user.info.basic</strong>: your display name and avatar, to show which account the video will be posted to.</li>
+<li><strong>video.publish</strong>: post the video you selected to your profile, with the caption and settings you chose.</li>
+<li><strong>video.upload</strong>: send the video to your TikTok drafts inbox, when you choose that option.</li>
+<li><strong>video.list</strong>: show your recent videos, with views and likes, on the publisher page.</li>
+</ul>
+<h2>What we store</h2>
+<p><strong>Nothing.</strong> Your video goes from your browser to TikTok without being saved on any server of ours. The TikTok
+access token is kept only in your browser tab (sessionStorage) and is gone when you log out or close the tab. Logging out
+also revokes the access on TikTok. We do not sell or share any data.</p>
+<p>A small pass-through server (Cloudflare Workers) exchanges the login code for the access token and forwards requests
+to the TikTok API, because the app's secret key cannot live in the website. It stores nothing.</p>
+<h2>Scoreboard</h2>
+<p>The scoreboard reads, through the official APIs, only statistics of the creator's own videos (views, likes and vote totals).</p>
+<h2>Your rights and deletion</h2>
+<p>You can revoke access at any time with the Log out button or in TikTok Settings, under Security and Apps and services.
+Since we store no data, there is nothing to delete on our side. Questions: direct message to @maiconlourencoia.</p>
+<hr><p class="data"><a href="/">Placar</a> · <a href="/publicar.html">Publicador</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
 </main></body></html>

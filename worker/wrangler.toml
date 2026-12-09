@@ -1,0 +1,6 @@
+# Backend do publicador do site. As duas chaves do TikTok ficam como secrets no Cloudflare (wrangler secret put),
+# nunca neste arquivo nem no repositório.
+name = "publicador-maiconlourencoia"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
