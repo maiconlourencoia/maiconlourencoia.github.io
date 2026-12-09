@@ -169,11 +169,6 @@
       <div id="estado"></div>
     </div>
 
-    <div class="cartao">
-      <b data-i="recentes">Your recent TikTok videos</b>
-      <div class="videos" id="videos"></div>
-      <p class="ajuda" id="sem_videos" hidden data-i="sem_videos">No public videos to show yet.</p>
-    </div>
   </section>
 </main>
 
@@ -187,7 +182,7 @@
 <script>
 const BACK = "https://publicador-maiconlourencoia.pages.dev";
 const RETORNO = "https://maiconlourencoia.github.io/publicar.html";
-const ESCOPOS = "user.info.basic,video.list,video.upload,video.publish";
+const ESCOPOS = "user.info.basic,video.upload,video.publish";
 const MAX_MB = 64;
 
 const T = {
@@ -346,22 +341,12 @@ async function carregarConta() {
   $("ajuda_interacao").textContent = tx("interacao_off");
   $("ajuda_interacao").hidden = !(criador.comment_disabled || criador.duet_disabled || criador.stitch_disabled);
   atualizar();
-  carregarVideos();
 }
 
 function montarPrivacidade(atual) {
   const s = $("privacidade");
   s.innerHTML = `<option value="" disabled ${atual ? "" : "selected"}>${esc(tx("escolha_priv"))}</option>` +
     (criador.privacy_level_options || []).map((o) => `<option value="${o}" ${o === atual ? "selected" : ""}>${esc(tx(o) || o)}</option>`).join("");
-}
-
-async function carregarVideos() {
-  const v = await back("/videos").catch(() => ({}));
-  const lista = (v.data || {}).videos || [];
-  $("videos").innerHTML = lista.map((x) => `<a href="${esc(x.share_url)}" target="_blank" rel="noopener">
-    <img src="${esc(x.cover_image_url)}" alt="" loading="lazy"><div>${esc((x.title || "").slice(0, 60))}</div>
-    <div class="ajuda">▶ ${Number(x.view_count || 0).toLocaleString()} · ♥ ${Number(x.like_count || 0).toLocaleString()}</div></a>`).join("");
-  $("sem_videos").hidden = lista.length > 0;
 }
 
 // ---------- composição ----------
@@ -443,7 +428,7 @@ $("publicar").onclick = async () => {
       await new Promise((r) => setTimeout(r, 3000));
       const s = await back("/status", { publish_id: ini.data.publish_id });
       const st = (s.data || {}).status;
-      if (st === "PUBLISH_COMPLETE") { $("estado").innerHTML = `<div class="okmsg">${esc(tx("publicado"))}</div>`; carregarVideos(); break; }
+      if (st === "PUBLISH_COMPLETE") { $("estado").innerHTML = `<div class="okmsg">${esc(tx("publicado"))}</div>`; break; }
       if (st === "SEND_TO_USER_INBOX") { $("estado").innerHTML = `<div class="okmsg">${esc(tx("na_caixa"))}</div>`; break; }
       if (st === "FAILED") throw new Error((s.data || {}).fail_reason || "FAILED");
     }
