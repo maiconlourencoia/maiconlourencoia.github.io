@@ -91,7 +91,7 @@
       <div class="cartao"><b data-i="p3t">3. Post or save as draft</b><p data-i="p3">Post directly to your profile, or send it to your TikTok inbox to finish editing in the app.</p></div>
     </div>
     <div class="cartao" style="margin-top:18px">
-      <p data-i="dados">We do not store your videos, captions or TikTok access. The video goes from your browser straight to TikTok, and the access ends when you log out or close the tab.</p>
+      <p data-i="dados">We do not store your videos, captions or TikTok access. The video only passes through our server on its way to TikTok, without being saved, and the access ends when you log out or close the tab.</p>
       <p style="margin-top:14px"><button class="btn" id="entrar" type="button" data-i="entrar">Continue with TikTok</button></p>
       <p class="ajuda" data-i="ajuda_login">By continuing you agree to our Terms of Service and Privacy Policy.</p>
     </div>
@@ -215,7 +215,7 @@ const T = {
     p1t: "1. Conecte o TikTok", p1: "Entre com a sua conta do TikTok e aprove o acesso. Você pode desconectar quando quiser.",
     p2t: "2. Prepare o post", p2: "Escolha um vídeo do seu aparelho, escreva a legenda e defina privacidade, comentários, Dueto e Costura.",
     p3t: "3. Publique ou salve como rascunho", p3: "Publique direto no seu perfil, ou mande para a caixa do TikTok e termine a edição no app.",
-    dados: "Não guardamos seus vídeos, legendas nem o acesso ao TikTok. O vídeo vai do seu navegador direto para o TikTok, e o acesso acaba quando você sai ou fecha a aba.",
+    dados: "Não guardamos seus vídeos, legendas nem o acesso ao TikTok. O vídeo só passa pelo nosso servidor a caminho do TikTok, sem ficar salvo, e o acesso acaba quando você sai ou fecha a aba.",
     entrar: "Continuar com o TikTok", ajuda_login: "Ao continuar, você concorda com os Termos de uso e a Política de privacidade.",
     postando_como: "Você está publicando nesta conta do TikTok.", sair: "Sair",
     video: "Vídeo", ajuda_video: "MP4, MOV ou WebM, até 64 MB.", legenda: "Legenda", legenda_ph: "Escreva a legenda, #hashtags e @menções",
@@ -380,7 +380,7 @@ function atualizar() {
   // Conteúdo de marca não pode ser "Só eu": a opção fica bloqueada (e vice-versa).
   const priv = $("privacidade").value;
   const opSelf = [...$("privacidade").options].find((o) => o.value === "SELF_ONLY");
-  if (opSelf) opSelf.disabled = comercial && patro;
+  if (opSelf) { opSelf.disabled = comercial && patro; opSelf.title = comercial && patro ? tx("patrocinado_privado") : ""; }
   $("patrocinado").disabled = priv === "SELF_ONLY";
   $("c_patrocinado").classList.toggle("desligado", priv === "SELF_ONLY");
   $("ajuda_patrocinado").hidden = !(comercial && (patro || priv === "SELF_ONLY"));
@@ -390,6 +390,7 @@ function atualizar() {
   const videoOk = f && f.size <= MAX_MB * 1024 * 1024 && duracao > 0 && (!criador || duracao <= criador.max_video_post_duration_sec);
   const comercialOk = !comercial || marca || patro;
   $("publicar").disabled = !criador || !videoOk || !m || (direto && (!priv || !comercialOk));
+  $("publicar").title = direto && !comercialOk ? tx("escolha_comercial") : "";
   $("publicar").textContent = m === "inbox" ? (lingua === "pt" ? "Mandar para o TikTok" : "Send to TikTok") : tx("enviar");
 }
 
